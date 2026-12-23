@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Indian Market Checklist</title>
+<meta name="claude:search" content="A trading setup checklist in a black theme. A person picks 5M and 15M bias, POI, confirmation and entry rules, and sees a glowing A+ (gold) or A (silver) grade with green buy or red sell.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;--ink:#f2f4f7;--blue:#4b5563;--line:#2a2d33;--card:#101114;--bg:#000}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.35 Outfit,system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:14px}
+#grade{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2;padding:16px;border-radius:20px;background:var(--card);border:2px solid var(--line);text-align:center;transition:.3s}
+#grade.ap,#grade.a{color:#111}
+#dir.mix{background:linear-gradient(90deg,#067d46 50%,#c81e32 50%)}
+#grade b{display:block;font-size:40px;font-weight:900;line-height:1.1}
+#dir{display:inline-block;margin-top:6px;padding:4px 18px;border-radius:99px;font-weight:900;color:#fff;background:#7b93b0}
+#dir.buy{background:#0a8a4a}
+#dir.sell{background:#cc2233}
+#grade.ap{background:#e5ad06;border-color:#e5ad06}
+#grade.a{background:#b8c0cc;border-color:#b8c0cc}
+#msg{display:block;margin-top:6px;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:14px}
+h2{margin:0 0 8px;font-size:16px;color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center;margin-top:6px}
+.row>span{width:40px;font-weight:900}
+button{flex:1;min-width:0;padding:11px 8px;font:700 15px Outfit,system-ui,sans-serif;color:var(--ink);background:#181a1f;border:2px solid var(--line);border-radius:12px}
+button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+button.on.buy{background:#067d46;border-color:#067d46}
+button.on.sell{background:#c81e32;border-color:#c81e32}
+button.on.gold{background:#e5ad06;border-color:#e5ad06;color:#111}
+button.on.silver{background:#b8c0cc;border-color:#b8c0cc;color:#111}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wide{width:100%;margin-top:8px}
+nav{display:flex;gap:8px;margin-bottom:10px}nav a{flex:1;text-align:center;padding:10px;border:2px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;font-weight:900}nav a[aria-current]{background:#f2f4f7;border-color:#f2f4f7;color:#000}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="indian-market.html" aria-current="page">Indian Market</a><a href="forex-market.html">Forex Market</a></nav>
+<div id="grade" aria-live="polite"><b></b><span id="dir"></span><span id="msg"></span></div>
+<div id="list"></div>
+<button class="wide" id="reset">🔄 Next trade</button>
+</main>
+<script>
+let S={};
+try{S=JSON.parse(localStorage.getItem('chk2'))||{}}catch(e){}
+const $=s=>document.querySelector(s);
+const btn=(k,v,t,c='')=>`<button data-k="${k}" data-v="${v}" aria-pressed="${S[k]===v}" class="${S[k]===v?'on '+c:''}">${t}</button>`;
+const box=(h,body)=>`<section><h2>${h}</h2>${body}</section>`;
+function draw(){
+const d=S.b5&&S.b15?(S.b5===S.b15?S.b5:'mix'):'';
+$('#list').innerHTML=
+box('📊 Bias',['b5','b15'].map(k=>`<div class="row"><span>${k==='b5'?'5M':'15M'}</span>${btn(k,'buy','BUY','buy')}${btn(k,'sell','SELL','sell')}</div>`).join(''))+
+box('🎯 POI (15M / 1H)',`<div class="grid">${btn('poi','ob','OB')}${btn('poi','fvg','FVG')}</div>`)+
+box('✅ Confirmation (3M / 5M)',`<div class="grid">${btn('c','c1','CISD + FVG · A+','gold')}${btn('c','c2','MSS + FVG · A+','gold')}${btn('c','c3','CISD · A','silver')}${btn('c','c4','IFVG · A','silver')}</div>`)+
+box('🚪 Entry',`<div class="grid">${btn('sl','wick',d==='sell'?'SL: opposite candle high':d==='buy'?'SL: opposite candle low':'SL: opposite candle low / high')}${btn('sl','body','SL: candle body close')}</div>`+`<div class="row">${btn('tp','y','🏁 Target 1:3')}</div>`)+
+box('💎 High probability',`<div class="row">${btn('lqs','y','LQS sweep')}</div>`);
+const miss=[];
+if(!d)miss.push('Bias');
+if(!S.poi)miss.push('POI');
+if(!S.c)miss.push('Confirmation');
+if(!S.sl)miss.push('SL');
+if(!S.tp)miss.push('Target');
+const ok=!miss.length,ap=(S.c==='c1'||S.c==='c2')&&d!=='mix';
+$('#grade').className=ok?(ap?'ap':'a'):'';
+$('#grade b').textContent=ok?(ap?'🏆 A+':'🥈 A'):'⏳ WAIT';
+$('#dir').className=d;
+$('#dir').textContent=d==='mix'?`5M ${S.b5.toUpperCase()} | 15M ${S.b15.toUpperCase()}`:d?d.toUpperCase():'NO BIAS';
+$('#msg').textContent=ok?'Setup ready, 1:3'+(S.lqs?' 💎 High probability':''):'Pending: '+miss.join(', ');
+}
+function save(){try{localStorage.setItem('chk2',JSON.stringify(S))}catch(e){}}
+$('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{k,v}=b.dataset;if(S[k]===v)delete S[k];else S[k]=v;if(k==='b5'||k==='b15')delete S.sl;save();draw()};
+$('#reset').onclick=()=>{S={};save();draw()};
+draw();
+</script>
+</body>
+</html>
